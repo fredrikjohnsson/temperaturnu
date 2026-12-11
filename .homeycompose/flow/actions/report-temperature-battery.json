@@ -1,0 +1,47 @@
+{
+  "title": {
+    "en": "Report temperature with battery level",
+    "sv": "Rapportera temperatur med batterinivå"
+  },
+  "titleFormatted": {
+    "en": "Report [[temperature]] and battery [[battery]]% to temperatur.nu with user hash [[hash]]",
+    "sv": "Rapportera [[temperature]] och batterinivå [[battery]] % till temperatur.nu med användarhash [[hash]]"
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "hash",
+      "placeholder": {
+        "en": "station hash code",
+        "sv": "stationens hashkod"
+      }
+    },
+    {
+      "type": "number",
+      "name": "temperature",
+      "placeholder": {
+        "en": "temperature",
+        "sv": "temperatur"
+      },
+      "min": -50,
+      "max": 100,
+      "step": 0.1
+    },
+    {
+      "type": "number",
+      "name": "battery",
+      "placeholder": {
+        "en": "battery level (%)",
+        "sv": "batterinivå (%)"
+      },
+      "min": 0,
+      "step": 1,
+      "max": 100
+    }
+  ],
+  "id": "report-temperature-battery",
+  "hint": {
+    "en": "Battery level in percent. Connect the battery tag from the same sensor as the temperature.",
+    "sv": "Batterinivå i procent. Koppla batteritaggen från samma givare som temperaturen."
+  }
+}

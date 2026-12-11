@@ -1,0 +1,36 @@
+{
+  "title": {
+    "en": "Report temperature from a mains-powered sensor",
+    "sv": "Rapportera temperatur från en nätdriven givare"
+  },
+  "titleFormatted": {
+    "en": "Report [[temperature]] from a mains-powered sensor to temperatur.nu with user hash [[hash]]",
+    "sv": "Rapportera [[temperature]] från en nätdriven givare till temperatur.nu med användarhash [[hash]]"
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "hash",
+      "placeholder": {
+        "en": "station hash code",
+        "sv": "stationens hashkod"
+      }
+    },
+    {
+      "type": "number",
+      "name": "temperature",
+      "placeholder": {
+        "en": "temperature",
+        "sv": "temperatur"
+      },
+      "min": -50,
+      "max": 100,
+      "step": 0.1
+    }
+  ],
+  "id": "report-temperature-mains",
+  "hint": {
+    "en": "Marks the sensor as mains-powered on temperatur.nu.",
+    "sv": "Markerar givaren som nätdriven på temperatur.nu."
+  }
+}

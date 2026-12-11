@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "se.fredrikjohnsson.temperaturnu",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "brandColor": "#FFAA00",
@@ -69,6 +69,135 @@
           }
         ],
         "id": "report-temperature"
+      },
+      {
+        "title": {
+          "en": "Report temperature with battery level",
+          "sv": "Rapportera temperatur med batterinivå"
+        },
+        "titleFormatted": {
+          "en": "Report [[temperature]] and battery [[battery]]% to temperatur.nu with user hash [[hash]]",
+          "sv": "Rapportera [[temperature]] och batterinivå [[battery]] % till temperatur.nu med användarhash [[hash]]"
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "hash",
+            "placeholder": {
+              "en": "station hash code",
+              "sv": "stationens hashkod"
+            }
+          },
+          {
+            "type": "number",
+            "name": "temperature",
+            "placeholder": {
+              "en": "temperature",
+              "sv": "temperatur"
+            },
+            "min": -50,
+            "max": 100,
+            "step": 0.1
+          },
+          {
+            "type": "number",
+            "name": "battery",
+            "placeholder": {
+              "en": "battery level (%)",
+              "sv": "batterinivå (%)"
+            },
+            "min": 0,
+            "step": 1,
+            "max": 100
+          }
+        ],
+        "id": "report-temperature-battery",
+        "hint": {
+          "en": "Battery level in percent. Connect the battery tag from the same sensor as the temperature.",
+          "sv": "Batterinivå i procent. Koppla batteritaggen från samma givare som temperaturen."
+        }
+      },
+      {
+        "title": {
+          "en": "Report temperature from a mains-powered sensor",
+          "sv": "Rapportera temperatur från en nätdriven givare"
+        },
+        "titleFormatted": {
+          "en": "Report [[temperature]] from a mains-powered sensor to temperatur.nu with user hash [[hash]]",
+          "sv": "Rapportera [[temperature]] från en nätdriven givare till temperatur.nu med användarhash [[hash]]"
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "hash",
+            "placeholder": {
+              "en": "station hash code",
+              "sv": "stationens hashkod"
+            }
+          },
+          {
+            "type": "number",
+            "name": "temperature",
+            "placeholder": {
+              "en": "temperature",
+              "sv": "temperatur"
+            },
+            "min": -50,
+            "max": 100,
+            "step": 0.1
+          }
+        ],
+        "id": "report-temperature-mains",
+        "hint": {
+          "en": "Marks the sensor as mains-powered on temperatur.nu.",
+          "sv": "Markerar givaren som nätdriven på temperatur.nu."
+        }
+      },
+      {
+        "title": {
+          "en": "Report temperature with supply voltage",
+          "sv": "Rapportera temperatur med matningsspänning"
+        },
+        "titleFormatted": {
+          "en": "Report [[temperature]] and supply voltage [[voltage]] V to temperatur.nu with user hash [[hash]]",
+          "sv": "Rapportera [[temperature]] och matningsspänning [[voltage]] V till temperatur.nu med användarhash [[hash]]"
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "hash",
+            "placeholder": {
+              "en": "station hash code",
+              "sv": "stationens hashkod"
+            }
+          },
+          {
+            "type": "number",
+            "name": "temperature",
+            "placeholder": {
+              "en": "temperature",
+              "sv": "temperatur"
+            },
+            "min": -50,
+            "max": 100,
+            "step": 0.1
+          },
+          {
+            "type": "number",
+            "name": "voltage",
+            "placeholder": {
+              "en": "supply voltage (V)",
+              "sv": "matningsspänning (V)"
+            },
+            "min": 0,
+            "step": 0.01
+          }
+        ],
+        "id": "report-temperature-voltage",
+        "hint": {
+          "en": "Supply voltage in volts, not battery percentage. Connect the voltage tag from the same sensor.",
+          "sv": "Matningsspänning i volt, inte batteriprocent. Koppla spänningstaggen från samma givare."
+        }
       }
     ],
     "triggers": [

@@ -98,13 +98,27 @@ export async function getStations(parameters: Record<string, string>, credential
   return data.stations;
 }
 
-export async function reportTemperature(hash: unknown, value: unknown): Promise<void> {
+export type PowerSource = { type: 'battery'; value: unknown } | { type: 'mains' } | { type: 'voltage'; value: unknown };
+
+function powerValue(source: PowerSource): string {
+  if (source.type === 'mains') return 'nat';
+  const { value } = source;
+  if (typeof value !== 'number' || !Number.isFinite(value)
+    || value < 0 || (source.type === 'battery' && value > 100)) {
+    throw new Error(source.type === 'battery' ? 'Battery level must be between 0 and 100 percent' : 'Supply voltage must be a non-negative number');
+  }
+  return source.type === 'voltage' ? `${value}v` : String(value);
+}
+
+export async function reportTemperature(hash: unknown, value: unknown, power?: PowerSource): Promise<void> {
   if (typeof hash !== 'string' || !/^[a-z0-9]+$/i.test(hash.trim())) throw new Error('Enter a valid station hash');
   const temperature = temperatureValue(value);
   if (temperature < -50) throw new Error('Reported temperature must be between -50 and 100 degrees');
   const url = new URL('https://www.temperatur.nu/rapportera.php');
   url.searchParams.set('hash', hash.trim());
   url.searchParams.set('t', String(temperature));
+  url.searchParams.set('via', 'homey');
+  if (power !== undefined) url.searchParams.set('b', powerValue(power));
   const body = await requestText(url);
   if (!/^ok(?:\b|$)/i.test(body.trim())) throw new Error('Temperature report was rejected by the service');
 }

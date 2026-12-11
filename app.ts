@@ -1,5 +1,5 @@
 import Homey from 'homey';
-import { reportTemperature } from './lib/api';
+import { reportTemperature, PowerSource } from './lib/api';
 
 class TemperaturnuApp extends Homey.App {
 
@@ -8,6 +8,15 @@ class TemperaturnuApp extends Homey.App {
       await reportTemperature(args.hash, args.temperature);
       this.log('Temperature report accepted');
       return true;
+    });
+    const powerTypes = ['battery', 'mains', 'voltage'] as const;
+    powerTypes.forEach((type) => {
+      this.homey.flow.getActionCard(`report-temperature-${type}`).registerRunListener(async (args) => {
+        const power: PowerSource = type === 'mains' ? { type } : { type, value: args[type] };
+        await reportTemperature(args.hash, args.temperature, power);
+        this.log('Temperature report accepted');
+        return true;
+      });
     });
     this.log('temperatur.nu app is running');
   }

@@ -47,3 +47,12 @@ live installation merely to test it. Test with a temporary device and remove it 
 to avoid spending API quota on an unused duplicate.
 
 References: https://www.temperatur.nu/info/api/ and https://apps.developer.homey.app/
+
+## Version 3.2.0 reporting
+
+Every report includes `via=homey`. The original action ID and arguments are unchanged.
+Three new actions pass optional power information as `b`: battery percent (0–100),
+`nat` for mains power, or a non-negative numeric voltage followed by `v`.
+Missing, nonfinite and out-of-range values are rejected before making a request.
+The original card omits `b`; a missing value is never replaced with zero.
+Tests use mocked HTTPS and Homey Flow listeners, without transmitting station reports.

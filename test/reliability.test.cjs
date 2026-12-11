@@ -17,12 +17,16 @@ function harness() {
   class Base {
     constructor() {
       this.setting = 'evenas'; this.available = true; this.values = []; this.events = []; this.logs = [];
+      this.actions = {};
       this.homey = {
         setTimeout: setTimer, clearTimeout: clearTimer,
         geolocation: { getLatitude: () => 58, getLongitude: () => 12 },
         flow: {
           getDeviceTriggerCard: () => ({ trigger: async (device, tokens) => this.events.push(tokens) }),
-          getActionCard: () => ({ registerRunListener: (fn) => { this.action = fn; } }),
+          getActionCard: (id) => ({ registerRunListener: (fn) => {
+            this.actions[id] = fn;
+            if (id === 'report-temperature') this.action = fn;
+          } }),
         },
       };
     }
@@ -186,4 +190,84 @@ test('requests have an absolute timeout and size bound and reject interrupted bo
     h.responses.push(answer); await assert.rejects(h.api.requestText(new URL('https://example.com')));
   }
   assert.equal(h.timers.size, 0);
+});
+
+for (const [id, extra, expected] of [
+  ['report-temperature', {}, null],
+  ['report-temperature-battery', { battery: 0 }, '0'],
+  ['report-temperature-battery', { battery: 100 }, '100'],
+  ['report-temperature-battery', { battery: 87 }, '87'],
+  ['report-temperature-mains', {}, 'nat'],
+  ['report-temperature-voltage', { voltage: 5.02 }, '5.02v'],
+  ['report-temperature-voltage', { voltage: 0 }, '0v'],
+]) test(`${id} reports ${expected} and waits for service acknowledgement`, async () => {
+  const h = harness(); const app = new h.App(); await app.onInit(); let finished = false;
+  const result = app.actions[id]({ hash: ' secret123 ', temperature: -3.5, ...extra }).then(value => { finished = true; return value; });
+  await Promise.resolve(); assert.equal(finished, false);
+  assert.equal(h.calls.length, 1);
+  const url = h.calls[0].url;
+  assert.equal(url.origin + url.pathname, 'https://www.temperatur.nu/rapportera.php');
+  assert.equal(url.searchParams.get('hash'), 'secret123');
+  assert.equal(url.searchParams.get('t'), '-3.5');
+  assert.equal(url.searchParams.get('via'), 'homey');
+  assert.equal(url.searchParams.get('b'), expected);
+  assert.equal([...url.searchParams].length, expected === null ? 3 : 4);
+  h.calls[0].req.respond({ body: 'ok! (-3.5)' });
+  assert.equal(await result, true);
+  assert.equal(h.timers.size, 0);
+  assert.equal(JSON.stringify(app.logs).includes('secret123'), false);
+});
+
+for (const type of ['battery', 'voltage']) {
+  test(`${type} rejects missing, malformed and invalid tags without sending a report`, async () => {
+    const h = harness(); const app = new h.App(); await app.onInit();
+    const invalid = [undefined, null, '', ' ', '5.02', '5.02v', 'nat', true, [], {}, NaN, Infinity, -Infinity, -1];
+    if (type === 'battery') invalid.push(100.01, 101);
+    for (const value of invalid) {
+      await assert.rejects(app.actions['report-temperature-' + type]({ hash: 'secret123', temperature: 12, [type]: value }));
+    }
+    assert.equal(h.calls.length, 0);
+  });
+}
+
+for (const [id, extra] of [
+  ['report-temperature', {}],
+  ['report-temperature-battery', { battery: 50 }],
+  ['report-temperature-mains', {}],
+  ['report-temperature-voltage', { voltage: 3.3 }],
+]) test(`${id} preserves validation, rejection and timeout handling`, async () => {
+  const h = harness(); const app = new h.App(); await app.onInit(); const run = app.actions[id];
+  await assert.rejects(run({ hash: '', temperature: 12, ...extra }));
+  await assert.rejects(run({ hash: 'secret123', temperature: -51, ...extra }));
+  await assert.rejects(run({ hash: 'secret123', temperature: NaN, ...extra }));
+  assert.equal(h.calls.length, 0);
+  for (const response of [{ body: 'invalid hash secret123' }, { status: 500 }, { error: 'secret123' }]) {
+    h.responses.push(response);
+    await assert.rejects(run({ hash: 'secret123', temperature: 12, ...extra }), error => !error.message.includes('secret123'));
+  }
+  const pending = run({ hash: 'secret123', temperature: 12, ...extra });
+  [...h.timers.values()].find(timer => timer.ms === 15000).fn();
+  await assert.rejects(pending, /timed out/);
+  assert.equal(h.calls.length, 4); // no automatic retries
+  assert.equal(h.timers.size, 0);
+});
+
+test('all declared reporting cards have listeners and localized numeric tag fields', async () => {
+  const h = harness(); const app = new h.App(); await app.onInit();
+  const dir = path.resolve(__dirname, '../.homeycompose/flow/actions');
+  const cards = fs.readdirSync(dir).filter(name => name.endsWith('.json')).map(name => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')));
+  assert.deepEqual(cards.map(card => card.id).sort(), Object.keys(app.actions).sort());
+  for (const card of cards) {
+    assert.ok(card.title.en && card.title.sv);
+    for (const locale of ['en', 'sv']) {
+      const referenced = [...card.titleFormatted[locale].matchAll(/\[\[(\w+)\]\]/g)].map(match => match[1]).sort();
+      assert.deepEqual(referenced, card.args.map(arg => arg.name).sort());
+    }
+    for (const arg of card.args.filter(arg => ['battery', 'voltage'].includes(arg.name))) {
+      assert.equal(arg.type, 'number'); assert.equal(arg.min, 0);
+      if (arg.name === 'battery') assert.equal(arg.max, 100);
+    }
+  }
+  const original = cards.find(card => card.id === 'report-temperature');
+  assert.deepEqual(original.args.map(arg => arg.name), ['hash', 'temperature']);
 });

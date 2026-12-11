@@ -15,7 +15,16 @@ At the moment there are four triggers available:
 
 *Actions*
 
-One action flow card is available called *Report temperature*. Add the card to a flow and fill in your stations hash code and select a temperature token.
+Four action Flow cards are available. Each uses your station's hash code and a temperature tag:
+
+- **Report temperature**: temperature only; existing Flows continue to work.
+- **Report temperature with battery level**: add the same sensor's battery tag (0–100%). Zero is a valid battery level.
+- **Report temperature from a mains-powered sensor**: mark the sensor as mains-powered.
+- **Report temperature with supply voltage**: add the same sensor's voltage tag in volts, for example 5.02. Do not enter a percentage or a unit suffix.
+
+All reports automatically identify Homey as the sending system. Battery or power information is shown under *Mina mätpunkter* on temperatur.nu. Battery percentages enable the service's low-battery emails; voltage reporting does not enable battery warnings. Use one reporting card per reading, replacing the original card if you want to include power information. Missing battery or voltage tags cause the corresponding card to fail before sending; use the original card if no power information is available.
+
+See [the reporting documentation](https://www.temperatur.nu/info/rapportera-php/) for details.
 
 ### API usage
 The app polls each station every five minutes. Unsigned API requests are limited to 15 per
@@ -30,6 +39,9 @@ and retries on the next polling cycle. Signed API access can be configured by th
 - Version 1.1.3 or older could crash on Homey v8+, use latest version of the app instead.
 
 ### Changelog
+- **v3.2.0 (2026-12-11)**
+  - Added reporting cards for battery level, mains power and supply voltage.
+  - Reports identify Homey as the sending system; existing Flows remain compatible.
 - **v3.1.1 (2026-10-29)**
   - Updated App Store descriptions and imagery, added support links and a Swedish readme, and removed outdated sponsor credits.
 - **v3.1.0 (2026-10-25)**
